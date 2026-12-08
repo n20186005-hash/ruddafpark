@@ -1,3 +1,4 @@
+import { taifAttractions } from './taif-attractions.ts';
 import { jabalDakka, taifMap, taifMarketRoute } from './taif-routes.ts';
 import { taifMosques } from './taif-mosques.ts';
 
@@ -53,6 +54,7 @@ export interface TopicContent {
  */
 export const TOPICS: TopicContent[] = [
   ...taifMosques,
+  ...taifAttractions,
   taifMarketRoute,
   jabalDakka,
   {

@@ -14,6 +14,7 @@ export const taifMarketRoute: TopicContent = {
       'اتجه إلى باب ابن عباس في الطرف الجنوبي ثم إلى ساحة المسجد. خصص 15–20 دقيقة لمشاهدة الواجهة من الساحة.',
     ], links: [
       { name: 'باب الحزم على الخريطة', url: taifMap('باب الحزم، سوق البلد') },
+      { name: 'دليل سوق البلد', url: '/souq-al-balad/' },
       { name: 'سوق البلد على الخريطة', url: taifMap('سوق البلد') },
       { name: 'دليل مسجد عبد الله بن عباس', url: '/ibn-abbas-mosque/' },
       { name: 'وكالة الأنباء السعودية: سوق البلد', url: 'https://www.spa.gov.sa/en/N2357729' },
