@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { mapRatingsReadDate, taifMapRatings } from '../data/taif-map-ratings';
 import { taifVisitDetails } from '../data/taif-visit-details';
 import { taifSiteManagement, taifVisitNotes } from '../data/taif-visit-notes';
 import type { TopicContent } from '../data/topics';
@@ -9,6 +10,12 @@ interface Props {
 }
 
 const { topic } = Astro.props;
+const mapRating = taifMapRatings[topic.slug];
+const mapUrl = topic.place && (mapRating
+  ? `${topic.place.map}&query_place_id=${encodeURIComponent(mapRating.placeId)}`
+  : topic.place.map);
+const arabicNumber = new Intl.NumberFormat('ar-SA');
+const arabicRating = new Intl.NumberFormat('ar-SA', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const visit = taifVisitNotes[topic.slug];
 const management = taifSiteManagement[topic.slug];
 const details = taifVisitDetails[topic.slug];
@@ -54,7 +61,7 @@ const webPageSchema = {
   ...(canonicalUrl ? { url: canonicalUrl } : {}),
   ...(topic.updated ? { dateModified: topic.updated } : {}),
   about: topic.place
-    ? { '@type': 'Place', name: topic.title, address: topic.place.area, hasMap: topic.place.map }
+    ? { '@type': 'Place', name: topic.title, address: topic.place.area, hasMap: mapUrl }
     : Astro.site ? new URL('/#attraction', Astro.site).toString() : undefined,
   inLanguage: 'ar-SA',
   isPartOf: Astro.site ? { '@type': 'WebSite', name: 'دليل منتزه الردف', url: Astro.site.toString() } : undefined
@@ -84,8 +91,9 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
       <span class="eyebrow">{topic.eyebrow}</span>
       <h1>{topic.title}</h1>
       <p>{topic.lead}</p>
+      {mapRating && <p>تقييم خرائط جوجل: {arabicRating.format(mapRating.score)} من ٥ ({arabicNumber.format(mapRating.reviews)} مراجعة)</p>}
       {details?.hours && <p>{details.hours}</p>}
-      {topic.place && <p><a class="underline" href={topic.place.map}>{topic.title} على خرائط جوجل</a></p>}
+      {topic.place && <p><a class="underline" href={mapUrl}>{topic.title} على خرائط جوجل</a></p>}
       {topic.updated && (
         <p class="text-sm text-white/60">آخر مراجعة للمعلومات العامة: {topic.updated}</p>
       )}
@@ -175,7 +183,14 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
           </section>
           <section class="mb-12" aria-labelledby="visitor-reviews">
             <h2 class="section-title !text-2xl" id="visitor-reviews">تجارب الزوار على الخريطة</h2>
-            <p class="section-lead"><a class="underline" href={topic.place.map}>اعرض بطاقة {topic.title} على خرائط جوجل</a> للاطلاع على التقييمات والصور التي يشاركها الزوار.</p>
+            {mapRating && (
+              <p class="section-lead" data-map-rating>
+                {arabicRating.format(mapRating.score)} من ٥، من {arabicNumber.format(mapRating.reviews)} مراجعة.
+                <a class="underline" href={`https://dotryvisit.com/taif/p/${mapRating.snapshot}`}>لقطة خرائط جوجل لدى دليل دو تراي فيزيت</a>
+                {' · '}تاريخ الاطلاع: <time datetime={mapRatingsReadDate}>٨ ديسمبر ٢٠٢٦</time>
+              </p>
+            )}
+            <p class="section-lead"><a class="underline" href={mapUrl}>اعرض بطاقة {topic.title} على خرائط جوجل</a> للاطلاع على التقييمات والصور التي يشاركها الزوار.</p>
           </section>
         </>
       )}
@@ -184,7 +199,7 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
         <section class="mb-12" aria-labelledby="place-directions">
           <h2 class="section-title !text-2xl" id="place-directions">الموقع والاتجاهات</h2>
           <p class="section-lead">{topic.place.area}</p>
-          <a class="button button-primary mt-4" href={topic.place.map}>افتح موقع {topic.title}</a>
+          <a class="button button-primary mt-4" href={mapUrl}>افتح موقع {topic.title}</a>
         </section>
       )}
 
