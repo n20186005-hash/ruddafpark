@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { taifSiteManagement, taifVisitNotes } from '../data/taif-visit-notes';
 import type { TopicContent } from '../data/topics';
 
 interface Props {
@@ -7,6 +8,9 @@ interface Props {
 }
 
 const { topic } = Astro.props;
+const visit = taifVisitNotes[topic.slug];
+const management = taifSiteManagement[topic.slug];
+const questions = visit ? [...topic.faq, visit.faq] : topic.faq;
 
 const canonicalUrl = Astro.site ? new URL(`/${topic.slug}/`, Astro.site).toString() : undefined;
 const breadcrumbs = [
@@ -17,7 +21,7 @@ const breadcrumbs = [
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: topic.faq.map((f) => ({
+  mainEntity: questions.map((f) => ({
     '@type': 'Question',
     name: f.q,
     acceptedAnswer: { '@type': 'Answer', text: f.a }
@@ -73,7 +77,7 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
       <span class="eyebrow">{topic.eyebrow}</span>
       <h1>{topic.title}</h1>
       <p>{topic.lead}</p>
-      {topic.place && <p><a class="underline" href={topic.place.map}>الموقع على خرائط جوجل</a></p>}
+      {topic.place && <p><a class="underline" href={topic.place.map}>{topic.title} على خرائط جوجل</a></p>}
       {topic.updated && (
         <p class="text-sm text-white/60">آخر مراجعة للمعلومات العامة: {topic.updated}</p>
       )}
@@ -82,6 +86,17 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
 
   <section class="section">
     <div class="shell">
+      {visit && (
+        <section class="card fact-card mb-8" aria-labelledby="about-place">
+          <h2 class="section-title !text-2xl" id="about-place">عن {topic.title}</h2>
+          {management && (
+            <p class="section-lead">
+              {management.text} <a class="underline" href={management.source}>مصدر المعلومات</a>
+            </p>
+          )}
+          <p class="section-lead">{visit.about}</p>
+        </section>
+      )}
       {topic.place && (
         <div class="card fact-card mb-12">
           <h2 class="section-title !text-2xl">معلومات الزيارة</h2>
@@ -94,6 +109,12 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
             <figcaption><a class="underline" href={topic.place.source}>مصدر الصورة{topic.place.credit && ' · ' + topic.place.credit}</a></figcaption>
           </figure>
         </div>
+      )}
+      {visit && (
+        <section class="mb-12" aria-labelledby="visit-plan">
+          <h2 class="section-title !text-2xl" id="visit-plan">خطط لزيارتك</h2>
+          <p class="section-lead">{visit.plan}</p>
+        </section>
       )}
       {topic.blocks.map((block) => (
         <div class="mb-12">
@@ -118,10 +139,18 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
         </div>
       ))}
 
+      {topic.place && (
+        <section class="mb-12" aria-labelledby="place-directions">
+          <h2 class="section-title !text-2xl" id="place-directions">الموقع والاتجاهات</h2>
+          <p class="section-lead">{topic.place.area}</p>
+          <a class="button button-primary mt-4" href={topic.place.map}>افتح موقع {topic.title}</a>
+        </section>
+      )}
+
       <section class="mb-12" aria-labelledby="topic-faq-title">
         <h2 class="section-title !text-2xl" id="topic-faq-title">أسئلة ذات صلة</h2>
         <div class="faq">
-          {topic.faq.map((f) => (
+          {questions.map((f) => (
             <details><summary>{f.q}</summary><p>{f.a}</p></details>
           ))}
         </div>

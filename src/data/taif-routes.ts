@@ -39,7 +39,7 @@ export const taifMarketRoute: TopicContent = {
 };
 
 export function taifMap(query: string) {
-  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query + '، الطائف');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query.includes('الطائف') ? query : query + '، الطائف');
 }
 
 export const jabalDakka: TopicContent = {
