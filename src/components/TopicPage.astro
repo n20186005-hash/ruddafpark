@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { mapRatingsReadDate, taifMapRatings } from '../data/taif-map-ratings';
+import { taifMapRatings } from '../data/taif-map-ratings';
 import { taifVisitDetails } from '../data/taif-visit-details';
 import { taifSiteManagement, taifVisitNotes } from '../data/taif-visit-notes';
 import type { TopicContent } from '../data/topics';
@@ -11,9 +11,7 @@ interface Props {
 
 const { topic } = Astro.props;
 const mapRating = taifMapRatings[topic.slug];
-const mapUrl = topic.place && (mapRating
-  ? `${topic.place.map}&query_place_id=${encodeURIComponent(mapRating.placeId)}`
-  : topic.place.map);
+const mapUrl = mapRating?.url ?? topic.place?.map;
 const arabicNumber = new Intl.NumberFormat('ar-SA');
 const arabicRating = new Intl.NumberFormat('ar-SA', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const visit = taifVisitNotes[topic.slug];
@@ -186,8 +184,8 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
             {mapRating && (
               <p class="section-lead" data-map-rating>
                 {arabicRating.format(mapRating.score)} من ٥، من {arabicNumber.format(mapRating.reviews)} مراجعة.
-                <a class="underline" href={`https://dotryvisit.com/taif/p/${mapRating.snapshot}`}>لقطة خرائط جوجل لدى دليل دو تراي فيزيت</a>
-                {' · '}تاريخ الاطلاع: <time datetime={mapRatingsReadDate}>٨ ديسمبر ٢٠٢٦</time>
+                <a class="underline" href={mapUrl}>بطاقة المعلم على خرائط جوجل</a>
+                {' · '}تاريخ الاطلاع: <time datetime={mapRating.readDate}>{new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(mapRating.readDate))}</time>
               </p>
             )}
             <p class="section-lead"><a class="underline" href={mapUrl}>اعرض بطاقة {topic.title} على خرائط جوجل</a> للاطلاع على التقييمات والصور التي يشاركها الزوار.</p>
