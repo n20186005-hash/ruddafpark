@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { taifVisitDetails } from '../data/taif-visit-details';
 import { taifSiteManagement, taifVisitNotes } from '../data/taif-visit-notes';
 import type { TopicContent } from '../data/topics';
 
@@ -10,7 +11,13 @@ interface Props {
 const { topic } = Astro.props;
 const visit = taifVisitNotes[topic.slug];
 const management = taifSiteManagement[topic.slug];
-const questions = visit ? [...topic.faq, visit.faq] : topic.faq;
+const details = taifVisitDetails[topic.slug];
+const questions = [...topic.faq, ...[visit?.faq, details?.faq].filter((faq) => faq !== undefined)];
+const accommodation = topic.place?.area.includes('الهدا')
+  ? 'إذا بدأت من الهدا في الصباح، اختر إقامة قرب الطريق الذي يقود إلى محطتك. ولجولة تجمع عدة أحياء، اجعل وسط الطائف نقطة العودة.'
+  : topic.place?.area === 'الشفا'
+    ? 'اختر إقامة في الشفا إذا خصصت للمرتفعات أكثر من يوم. لزيارة بين الشفا ووسط الطائف، احجز في المدينة ورتب العودة من الطريق الجبلي قبل المساء.'
+    : 'إذا كانت جولتك تتضمن عدة معالم، اجعل مكان الإقامة على خط رحلتك داخل الطائف ورتب الانتقال بالسيارة للمحطات خارج الوسط.';
 
 const canonicalUrl = Astro.site ? new URL(`/${topic.slug}/`, Astro.site).toString() : undefined;
 const breadcrumbs = [
@@ -77,6 +84,7 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
       <span class="eyebrow">{topic.eyebrow}</span>
       <h1>{topic.title}</h1>
       <p>{topic.lead}</p>
+      {details?.hours && <p>{details.hours}</p>}
       {topic.place && <p><a class="underline" href={topic.place.map}>{topic.title} على خرائط جوجل</a></p>}
       {topic.updated && (
         <p class="text-sm text-white/60">آخر مراجعة للمعلومات العامة: {topic.updated}</p>
@@ -100,10 +108,16 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
       {topic.place && (
         <div class="card fact-card mb-12">
           <h2 class="section-title !text-2xl">معلومات الزيارة</h2>
-          <dl>
-            <dt>الموقع</dt><dd>{topic.place.area}</dd>
-            <dt>نوع المعلم</dt><dd>{topic.place.kind}</dd>
-          </dl>
+          <table class="w-full text-start">
+            <tbody>
+              <tr><th scope="row" class="py-2 text-start">اسم المعلم</th><td>{topic.title}</td></tr>
+              <tr><th scope="row" class="py-2 text-start">الموقع</th><td>{topic.place.area}</td></tr>
+              <tr><th scope="row" class="py-2 text-start">نوع المعلم</th><td>{topic.place.kind}</td></tr>
+              {details && <tr><th scope="row" class="py-2 text-start">المدة المقترحة</th><td>{details.duration}</td></tr>}
+              {details?.hours && <tr><th scope="row" class="py-2 text-start">ساعات العمل</th><td>{details.hours}</td></tr>}
+              {details?.admission && <tr><th scope="row" class="py-2 text-start">رسوم الدخول</th><td>{details.admission}</td></tr>}
+            </tbody>
+          </table>
           <figure class="mt-4">
             <img class="w-full rounded-xl" src={topic.place.photo} alt={topic.place.photoAlt ?? topic.title} loading="lazy" />
             <figcaption><a class="underline" href={topic.place.source}>مصدر الصورة{topic.place.credit && ' · ' + topic.place.credit}</a></figcaption>
@@ -114,6 +128,13 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
         <section class="mb-12" aria-labelledby="visit-plan">
           <h2 class="section-title !text-2xl" id="visit-plan">خطط لزيارتك</h2>
           <p class="section-lead">{visit.plan}</p>
+        </section>
+      )}
+      {details?.source && (
+        <section class="mb-12" aria-labelledby="opening-hours">
+          <h2 class="section-title !text-2xl" id="opening-hours">ساعات العمل والتذاكر</h2>
+          <p class="section-lead">{details.hours}. {details.admission}.</p>
+          <a class="underline" href={details.source}>الموقع الرسمي ومعلومات الحجز</a>
         </section>
       )}
       {topic.blocks.map((block) => (
@@ -138,6 +159,26 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
           {block.callout && <div class="notice">{block.callout}</div>}
         </div>
       ))}
+
+      {details && topic.place && (
+        <>
+          <section class="mb-12" aria-labelledby="visit-walk">
+            <h2 class="section-title !text-2xl" id="visit-walk">ترتيب الجولة</h2>
+            <ol class="topic-steps">
+              <li>ابدأ من نقطة الوصول على خريطة {topic.title} في {topic.place.area}.</li>
+              <li>{details.walk}</li>
+            </ol>
+          </section>
+          <section class="mb-12" aria-labelledby="visit-stay">
+            <h2 class="section-title !text-2xl" id="visit-stay">الإقامة ضمن خط الرحلة</h2>
+            <p class="section-lead">{accommodation}</p>
+          </section>
+          <section class="mb-12" aria-labelledby="visitor-reviews">
+            <h2 class="section-title !text-2xl" id="visitor-reviews">تجارب الزوار على الخريطة</h2>
+            <p class="section-lead"><a class="underline" href={topic.place.map}>اعرض بطاقة {topic.title} على خرائط جوجل</a> للاطلاع على التقييمات والصور التي يشاركها الزوار.</p>
+          </section>
+        </>
+      )}
 
       {topic.place && (
         <section class="mb-12" aria-labelledby="place-directions">
