@@ -87,10 +87,10 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
           <h2 class="section-title !text-2xl">معلومات الزيارة</h2>
           <dl>
             <dt>الموقع</dt><dd>{topic.place.area}</dd>
-            <dt>نوع المعلم</dt><dd>مسجد</dd>
+            <dt>نوع المعلم</dt><dd>{topic.place.kind}</dd>
           </dl>
           <figure class="mt-4">
-            <img class="w-full rounded-xl" src={topic.place.photo} alt={topic.title} loading="lazy" />
+            <img class="w-full rounded-xl" src={topic.place.photo} alt={topic.place.photoAlt ?? topic.title} loading="lazy" />
             <figcaption><a class="underline" href={topic.place.source}>مصدر الصورة{topic.place.credit && ' · ' + topic.place.credit}</a></figcaption>
           </figure>
         </div>
@@ -108,6 +108,11 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
             <ol class="topic-steps">
               {block.steps.map((s) => <li>{s}</li>)}
             </ol>
+          )}
+          {block.links && (
+            <ul class="topic-bullets">
+              {block.links.map((link) => <li><a class="underline" href={link.url}>{link.name}</a></li>)}
+            </ul>
           )}
           {block.callout && <div class="notice">{block.callout}</div>}
         </div>

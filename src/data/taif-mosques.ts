@@ -33,6 +33,7 @@ export const taifMosques: TopicContent[] = mosques.map((place) => ({
   lead: place.lead,
   place: {
     area: place.area,
+    kind: "مسجد",
     map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.name + '، ' + place.area),
     photo: '/images/' + place.slug + '.jpg',
     source: photoSource(place.file),
@@ -53,6 +54,7 @@ export const taifMosques: TopicContent[] = mosques.map((place) => ({
   ],
   related: [
     ...mosques.filter((other) => other.slug !== place.slug).map((other) => ({ name: other.name, url: '/' + other.slug + '/' })),
+    { name: 'جولة سوق البلد والمثناة', url: '/old-taif-to-al-mathnah/' },
     { name: 'معالم الطائف', url: '/nearby/' },
   ],
 }));
