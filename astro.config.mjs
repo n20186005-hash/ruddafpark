@@ -8,8 +8,7 @@ const configuredSite = process.env.SITE_URL?.trim();
 const site = configuredSite || 'https://ruddafpark.com';
 const siteOrigin = new URL(site).href.replace(/\/$/, '');
 
-// Topic pages are SSR dynamic routes, which @astrojs/sitemap does not auto-discover,
-// so their canonical URLs are registered explicitly here.
+// Register canonical topic URLs explicitly for the sitemap.
 const topicPages = topicSlugs().map((slug) => `${siteOrigin}/${slug}/`);
 
 export default defineConfig({

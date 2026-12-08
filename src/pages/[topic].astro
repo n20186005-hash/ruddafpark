@@ -1,17 +1,9 @@
 ---
 import TopicPage from '../components/TopicPage.astro';
-import { topicSlugs, getTopic } from '../data/topics';
+import { getTopic } from '../data/topics';
 
-export const dynamicParams = false;
-
-export function getStaticPaths() {
-  return topicSlugs().map((slug) => ({
-    params: { topic: slug },
-    props: { topic: getTopic(slug)! }
-  }));
-}
-
-const { topic } = Astro.props;
+const topic = getTopic(Astro.params.topic ?? '');
+if (!topic) return Astro.rewrite('/404');
 ---
 
 <TopicPage topic={topic} />
