@@ -29,4 +29,7 @@ export const taifMapRatings: Record<string, MapRating> = {
   'al-faisaliah-garden': { score: 4.1, reviews: 5343, url: "https://www.google.com/maps/search/?api=1&query=Al+Faisaliah+garden&query_place_id=ChIJq5QEu0Mv6hUR9TkkhYNY24E", readDate },
   'al-anoud-garden': { score: 4.0, reviews: 11315, url: "https://www.google.com/maps/search/?api=1&query=Alanoud+Park&query_place_id=ChIJ1cnwLLeO6RURWwlpzcQ0tZ0", readDate },
   'saisad-national-park': { score: 3.4, reviews: 5669, url: "https://www.google.com/maps/search/?api=1&query=Saysed+National+park&query_place_id=ChIJtwgX6I-H6RURdcTT8Ql0rs4", readDate },
+  'dhi-ghazal-valley': { score: 4.4, reviews: 604, url: 'https://www.google.com/maps/place/Gazelle+Valley/@21.0641658,40.3352208,1121m/data=!3m2!1e3!4b1!4m6!3m5!1s0x15e995b40fe4f94f:0x1ade4b8cc06cce68!8m2!3d21.0641658!4d40.3352208!16s%2Fg%2F11hzzxd9f3!5m1!1e2', readDate },
+  'al-hadban-park': { score: 3.7, reviews: 103, url: 'https://www.google.com/maps/place/%D9%85%D9%86%D8%AA%D8%B2%D9%87+%D8%A7%D9%84%D8%AD%D8%AF%D8%A8%D8%A7%D9%86%E2%80%AD/@21.1216877,40.3661128,1121m/data=!3m2!1e3!4b1!4m6!3m5!1s0x15e9957994f587e3:0x50dc976df5da7f7c!8m2!3d21.1216877!4d40.3661128!16s%2Fg%2F11ksbdf7tp!5m1!1e2', readDate },
+  'al-hadi-mosque': { score: 4.5, reviews: 283, url: 'https://www.google.com/maps?cid=8420772086245408780', readDate },
 };
