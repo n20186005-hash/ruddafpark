@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { attraction } from '../data/site';
 import type { TopicContent } from '../data/topics';
 
 interface Props {
@@ -43,7 +42,9 @@ const webPageSchema = {
   description: topic.metaDescription,
   ...(canonicalUrl ? { url: canonicalUrl } : {}),
   ...(topic.updated ? { dateModified: topic.updated } : {}),
-  about: Astro.site ? new URL('/#attraction', Astro.site).toString() : undefined,
+  about: topic.place
+    ? { '@type': 'Place', name: topic.title, address: topic.place.area, hasMap: topic.place.map }
+    : Astro.site ? new URL('/#attraction', Astro.site).toString() : undefined,
   inLanguage: 'ar-SA',
   isPartOf: Astro.site ? { '@type': 'WebSite', name: 'دليل منتزه الردف', url: Astro.site.toString() } : undefined
 };
@@ -72,6 +73,7 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
       <span class="eyebrow">{topic.eyebrow}</span>
       <h1>{topic.title}</h1>
       <p>{topic.lead}</p>
+      {topic.place && <p><a class="underline" href={topic.place.map}>الموقع على خرائط جوجل</a></p>}
       {topic.updated && (
         <p class="text-sm text-white/60">آخر مراجعة للمعلومات العامة: {topic.updated}</p>
       )}
@@ -80,6 +82,19 @@ const schema = [webPageSchema, breadcrumbSchema, faqSchema];
 
   <section class="section">
     <div class="shell">
+      {topic.place && (
+        <div class="card fact-card mb-12">
+          <h2 class="section-title !text-2xl">معلومات الزيارة</h2>
+          <dl>
+            <dt>الموقع</dt><dd>{topic.place.area}</dd>
+            <dt>نوع المعلم</dt><dd>مسجد</dd>
+          </dl>
+          <figure class="mt-4">
+            <img class="w-full rounded-xl" src={topic.place.photo} alt={topic.title} loading="lazy" />
+            <figcaption><a class="underline" href={topic.place.source}>مصدر الصورة{topic.place.credit && ' · ' + topic.place.credit}</a></figcaption>
+          </figure>
+        </div>
+      )}
       {topic.blocks.map((block) => (
         <div class="mb-12">
           <h2 class="section-title !text-2xl">{block.heading}</h2>
